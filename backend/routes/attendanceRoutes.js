@@ -25,7 +25,7 @@ router.post("/qr/:registrationId", async (req, res) => {
       });
     }
 
-    if (registration.attendedAt) {
+    if (registration.attendanceAt) {
       return res.status(400).json({
         message: "Attendance already marked"
       });
@@ -67,12 +67,12 @@ router.post("/scan", async (req, res) => {
     const registration = await Registration.findOneAndUpdate(
       {
         attendanceTokenHash: tokenHash,
-        attendedAt: null
+        attendanceAt: null
       },
       {
         $set: {
-          attendedAt: new Date(),
-          attendanceStatus: "Present"
+          attendanceAt: new Date(),
+          attendanceState: "Present"
         },
         $unset: {
           attendanceTokenHash: 1
@@ -92,8 +92,8 @@ router.post("/scan", async (req, res) => {
       studentName: registration.studentName,
       studentId: registration.studentId,
       eventName: registration.event?.title,
-      attendanceStatus: registration.attendanceStatus,
-      attendedAt: registration.attendedAt
+      attendanceState: registration.attendanceState,
+      attendanceAt: registration.attendanceAt
     });
 
   } catch (error) {
@@ -109,7 +109,7 @@ router.get("/", async (req, res) => {
   try {
     const attendance = await Registration.find()
       .populate("event", "title")
-      .sort({ attendedAt: -1 });
+      .sort({ attendanceAt: -1 });
 
     res.status(200).json({
       attendance

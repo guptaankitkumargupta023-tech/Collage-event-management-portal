@@ -11,7 +11,7 @@ Open a terminal in VS Code:
 cd backend
 npm install
 ```
-Copy `.env.example` to `.env` and edit `MONGO_URI`.
+Copy `.env.example` to `.env` and edit `MONGO_URI`. Keep credentials in `.env` and do not commit them.
 For local MongoDB use:
 `MONGO_URI=mongodb://127.0.0.1:27017/college_event_portal`
 For Atlas, paste your connection string into `MONGO_URI`.
@@ -29,6 +29,9 @@ npm install
 npm run dev
 ```
 Frontend: `http://localhost:5173`
+
+The Vite development server proxies `/api` requests to `http://localhost:5000`.
+For a deployed frontend, set `VITE_API_URL` to the backend API base URL (including `/api`).
 
 Keep both terminals running. This project cannot start processes on your own computer from this chat; run these commands in VS Code.
 

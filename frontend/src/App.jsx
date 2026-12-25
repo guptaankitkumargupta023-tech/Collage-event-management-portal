@@ -155,24 +155,14 @@ export default function App() {
     setBusy(true);
 
     try {
-      const response = await api.get("/events");
-      const currentEvents = getList(response.data, "events");
-
-      const existingTitles = new Set(
-        currentEvents.map(ev => (ev.title || "").trim().toLowerCase())
-      );
-
-      const missingEvents = sampleEvents.filter(
-        ev => !existingTitles.has(ev.title.trim().toLowerCase())
-      );
-
-      for (const event of missingEvents) {
-        await api.post("/events", event);
-      }
+      const response = await api.post("/events/samples", {
+        events: sampleEvents
+      });
+      const createdCount = response.data?.created ?? 0;
 
       setMessage(
-        missingEvents.length
-          ? `${missingEvents.length} naye sample events add hue.`
+        createdCount
+          ? `${createdCount} naye sample events add hue.`
           : "Sample events pehle se maujood hain."
       );
 
@@ -218,9 +208,9 @@ export default function App() {
   // Create notification
   async function createNotification(e) {
     e.preventDefault();
-
     const currentForm = e.currentTarget;
     const data = new FormData(currentForm);
+    setBusy(true);
 
     try {
       await api.post("/notifications", {
@@ -235,6 +225,8 @@ export default function App() {
       setMessage(
         err.response?.data?.message || "Notification add nahi hua."
       );
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -251,6 +243,7 @@ export default function App() {
 
     if (!confirmed) return;
 
+    setBusy(true);
     try {
       await api.delete(`/notifications/${id}`);
 
@@ -265,6 +258,8 @@ export default function App() {
         err.response?.data?.message ||
         "Notice delete nahi hua. Backend DELETE route check karein."
       );
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -274,6 +269,7 @@ export default function App() {
 
     const currentForm = e.currentTarget;
     const data = new FormData(currentForm);
+    setBusy(true);
 
     try {
       await api.post("/results", {
@@ -287,6 +283,8 @@ export default function App() {
       await load();
     } catch (err) {
       setMessage(err.response?.data?.message || "Result add nahi hua.");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -357,7 +355,7 @@ export default function App() {
               onClick={() => setMessage("")}
               aria-label="Dismiss message"
             >
-              
+              Close
             </button>
           </div>
         )}
@@ -658,8 +656,8 @@ export default function App() {
                   <textarea name="message" required rows="2" />
                 </label>
 
-                <button type="submit" className="primary">
-                  Publish notice
+                <button type="submit" className="primary" disabled={busy}>
+                  {busy ? "Please wait..." : "Publish notice"}
                 </button>
                 </form>
                 {/* Add result */}
@@ -688,8 +686,8 @@ export default function App() {
                   <input name="position" required />
                 </label>
 
-                <button type="submit" className="primary">
-                  Save result
+                <button type="submit" className="primary" disabled={busy}>
+                  {busy ? "Please wait..." : "Save result"}
                 </button>
               </form>
             </section>

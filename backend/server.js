@@ -15,8 +15,18 @@ const attendanceRoutes = require("./routes/attendanceRoutes");
 const app = express();
 
 // Middleware
+const clientOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 app.use(cors({
-  origin: process.env.CLIENT_URL || "http://localhost:5173"
+  origin(origin, callback) {
+    if (!origin || clientOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error("Origin is not allowed by CORS"));
+  }
 }));
 
 app.use(express.json());
@@ -52,25 +62,29 @@ app.use((req, res) => {
 
 // Error Handler
 app.use((err, req, res, next) => {
-  console.error("Server Error:", err);
+  console.error("Server Error:", err.message);
 
   res.status(500).json({
-    message: "Server error",
-    error: err.message
+    message: "Server error"
   });
 });
 
 // MongoDB Connection and Server Start
 const PORT = process.env.PORT || 5000;
 
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log("MongoDB Connected Successfully!");
+async function startServer() {
+  if (!process.env.MONGO_URI) {
+    throw new Error("MONGO_URI is required");
+  }
 
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
-  })
-  .catch((err) => {
-    console.error("MongoDB Connection Error:", err.message);
+  await mongoose.connect(process.env.MONGO_URI);
+  console.log("MongoDB Connected Successfully!");
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
   });
+}
+
+startServer().catch((error) => {
+  console.error("Startup failed:", error.message);
+  process.exit(1);
+});
