@@ -1,3 +1,4 @@
+import QRAttendance from "./components/QRAttendance";
 import { useEffect, useState } from "react";
 import api from "./api";
 import "./styles.css";
@@ -14,7 +15,9 @@ const sampleEvents = [
   { title: "Debate Competition", category: "Competition", date: "2026-12-20", venue: "Seminar Hall", capacity: 80, description: "Improve public speaking and debate skills." },
   { title: "Entrepreneurship Seminar", category: "Seminar", date: "2026-11-18", venue: "Main Auditorium", capacity: 150, description: "Learn about startups and entrepreneurship." },
   { title: "Cyber Security Awareness", category: "Technology", date: "2026-11-11", venue: "Computer Lab", capacity: 100, description: "Learn about online safety and cyber security." },
-  { title: "Farewell Party", category: "Cultural", date: "2027-05-20", venue: "College Auditorium", capacity: 400, description: "A memorable farewell celebration." }
+  { title: "Farewell Party", category: "Cultural", date: "2027-05-20", venue: "College Auditorium", capacity: 400, description: "A memorable farewell celebration."},
+  { title: "Football Cup", category: "Sports", date: "2026-12-04", venue: "College Ground", capacity: 500, description: "Participate in football matches & show teamwork."},
+  { title: "AI & Innovation", category: "Technology", date: "2026-12-02", venue: "Seminar Hall", capacity: 200, description: "Explore Artificial Intelligence, machine learning & innovative technologies."}
 ];
 
 function getList(data, key) {
@@ -26,6 +29,7 @@ function getList(data, key) {
 export default function App() {
   const [events, setEvents] = useState([]);
   const [registrations, setRegistrations] = useState([]);
+
   const [notifications, setNotifications] = useState([]);
   const [results, setResults] = useState([]);
   const [tab, setTab] = useState("events");
@@ -312,6 +316,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <QRAttendance />
       {/* Hero Section */}
       <header className="hero">
         <div className="hero-inner">
@@ -324,11 +329,7 @@ export default function App() {
             <br />
             <span>Management Portal</span>
           </h1>
-
-          <p>
-            Discover campus events, register online, and stay up to date.
-          </p>
-
+         
           <div className="hero-stats">
             <div>
               <strong>{events.length}</strong>
@@ -356,7 +357,7 @@ export default function App() {
               onClick={() => setMessage("")}
               aria-label="Dismiss message"
             >
-              ×
+              
             </button>
           </div>
         )}
@@ -754,6 +755,7 @@ export default function App() {
             </div>
           </section>
         )}
+        
 
         <footer>
           College Event Management Portal · MERN Stack

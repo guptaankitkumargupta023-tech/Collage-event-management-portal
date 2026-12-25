@@ -1,39 +1,76 @@
-require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
+require("dotenv").config();
 
+// Import Routes
 const eventRoutes = require("./routes/eventRoutes");
 const registrationRoutes = require("./routes/registrationRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const resultRoutes = require("./routes/resultRoutes");
 const certificateRoutes = require("./routes/certificateRoutes");
+const attendanceRoutes = require("./routes/attendanceRoutes");
 
+// Create Express App
 const app = express();
-app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
+
+// Middleware
+app.use(cors({
+  origin: process.env.CLIENT_URL || "http://localhost:5173"
+}));
+
 app.use(express.json());
 
-app.get("/api/health", (_req, res) => res.json({ status: "ok", message: "College Event Portal API is running" }));
-app.use("/api/events",
-require("./routes/eventRoutes"));
-app.use("/api/registrations", registrationRoutes);
-app.use("/api/notifications", notificationRoutes);
-app.use("/api/results", resultRoutes);
-app.use("/api/certificates", certificateRoutes);
-
-app.use((req, res) => res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` }));
-app.use((err, _req, res, _next) => {
-  console.error(err);
-  res.status(500).json({ message: "Server error", error: err.message });
+// Health Check
+app.get("/api/health", (req, res) => {
+  res.json({
+    status: "ok",
+    message: "College Event Portal API is running"
+  });
 });
 
+// API Routes
+app.use("/api/events", eventRoutes);
+
+app.use("/api/registrations", registrationRoutes);
+
+app.use("/api/notifications", notificationRoutes);
+
+app.use("/api/results", resultRoutes);
+
+app.use("/api/certificates", certificateRoutes);
+
+// QR Attendance Route
+app.use("/api/attendance", attendanceRoutes);
+
+// 404 Route
+app.use((req, res) => {
+  res.status(404).json({
+    message: `Route not found: ${req.method} ${req.originalUrl}`
+  });
+});
+
+// Error Handler
+app.use((err, req, res, next) => {
+  console.error("Server Error:", err);
+
+  res.status(500).json({
+    message: "Server error",
+    error: err.message
+  });
+});
+
+// MongoDB Connection and Server Start
 const PORT = process.env.PORT || 5000;
-mongoose.connect(process.env.MONGO_URI || "mongodb://127.0.0.1:27017/college_event_portal")
+
+mongoose.connect(process.env.MONGO_URI)
   .then(() => {
-    console.log("MongoDB connected");
-    app.listen(PORT, () => console.log(`Backend server running at http://localhost:${PORT}`));
+    console.log("MongoDB Connected Successfully!");
+
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
   })
   .catch((err) => {
-    console.error("MongoDB connection failed:", err.message);
-    process.exit(1);
+    console.error("MongoDB Connection Error:", err.message);
   });
